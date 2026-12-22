@@ -47,7 +47,14 @@ class ClassRescueStore:
     """
 
     def __init__(self, db_path: Optional[str] = None) -> None:
-        self.db_path = db_path or os.getenv("CLASSRESCUE_DB_PATH", "classrescue.db")
+        if db_path:
+            self.db_path = db_path
+        elif os.getenv("CLASSRESCUE_DB_PATH"):
+            self.db_path = os.getenv("CLASSRESCUE_DB_PATH", "classrescue.db")
+        elif os.getenv("VERCEL"):
+            self.db_path = "/tmp/classrescue.db"
+        else:
+            self.db_path = "classrescue.db"
         self._init_db()
 
         self.teachers: Dict[str, Teacher] = {}
